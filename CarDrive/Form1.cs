@@ -11,6 +11,7 @@ namespace CarDrive
 
         System.Windows.Forms.Timer speedTimer = new System.Windows.Forms.Timer();
         System.Windows.Forms.Timer spawnTimer = new System.Windows.Forms.Timer();
+        System.Windows.Forms.Timer helpTimer = new System.Windows.Forms.Timer();
 
         Random random = new Random();
 
@@ -21,6 +22,13 @@ namespace CarDrive
         int moveY = 0;
         int speed = 10;
 
+        Image surprisePack = Resource1.surprise;
+        Rectangle packLocation;    
+        int packX ;
+        int packY ;
+        int packSize = 100;
+        bool help = false;
+        
 
         int carX = 50;
         int carY = 50;
@@ -39,7 +47,7 @@ namespace CarDrive
             currentCarImage = CarImage;
             BombImage = Resource1.bomb;
             BoomImage = Resource1.boom;
-
+            
             speedTimer.Interval = 30;
             speedTimer.Tick += (s, e) =>
             {
@@ -84,9 +92,43 @@ namespace CarDrive
                 }
                 
 
+                if(Bombs.Count > 25) 
+                {
+                    help = true;
+                }
+
+                this.MouseDown += (s, e) =>
+                {
+
+                    if (packLocation.Contains(e.Location))
+                    {
+                        help = false;
+                        for (int i = 0; i < Bombs.Count; i++)
+                        {
+                            Bomb exploded = Bombs[i];
+                            Booms.Add(new Bomb(BoomImage, exploded.X, exploded.Y, 0, 0));
+                            Bombs.RemoveAt(i);                            
+                        }
+                        System.Windows.Forms.Timer boomTimer = new System.Windows.Forms.Timer();
+                        boomTimer.Interval = 1500;
+                        boomTimer.Tick += (s, ev) =>
+                        {
+                            Booms.Clear();
+                            boomTimer.Stop();
+                        };
+                        boomTimer.Start();
+                        
+                    }
+
+                };
+
+
                 this.Invalidate();
             };
             speedTimer.Start();
+
+
+
 
 
             spawnTimer.Interval = 500;
@@ -173,6 +215,13 @@ namespace CarDrive
         {
             base.OnPaint(e);
 
+            if (help)
+            {
+                packX = (this.ClientSize.Width / 2)-50;
+                packY = (this.ClientSize.Height / 2)-50;
+                e.Graphics.DrawImage(surprisePack, packX, packY, packSize, packSize);
+                packLocation = new Rectangle(packX,packY,packSize,packSize);   
+            }
 
             e.Graphics.DrawImage(currentCarImage, carX, carY, carSize, carSize);
 
@@ -185,6 +234,8 @@ namespace CarDrive
             {
                 e.Graphics.DrawImage(boom.Image, boom.X, boom.Y, boom.Size, boom.Size);
             }
+
+
             
         }
 
